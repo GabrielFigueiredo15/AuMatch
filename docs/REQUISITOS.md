@@ -1,4 +1,4 @@
-# AdotaPet: Especificação de Requisitos
+# AuMatch: Especificação de Requisitos
 
 Disciplina: Projeto e Arquitetura de Sistemas (Prof. Américo Sampaio). 3º Trabalho.
 
@@ -6,15 +6,15 @@ Disciplina: Projeto e Arquitetura de Sistemas (Prof. Américo Sampaio). 3º Trab
 
 ## Parte 1: Requisitos do Professor
 
-| Item | Pontos | O que pede | Como o AdotaPet atende |
+| Item | Pontos | O que pede | Como o AuMatch atende |
 |---|---|---|---|
-| 2.1 Implementação | 6,0 | Organizar o sistema com MVC, Camadas e Microservices e mostrar isso no código | MVC: `models/`, `controllers/`, `frontend/` (View). Camadas: routes → controllers → services → repositories. Microservices: `pets-service` + `match-service` |
-| 2.2 Serviço | 3,0 | Serviço (REST/SOAP/gRPC) chamado pelo front, no padrão Front-Back separados | API REST em Express consumida pelo front via `fetch`; o pets-service consome o match-service |
-| 2.3 Deploy (opcional) | 1,0 | Front e back em máquinas/containers separados numa nuvem pública | 3 projetos separados na Vercel + banco no Supabase |
+| 2.1 Implementação | 6,0 | Organizar o sistema com MVC, Camadas e Microservices e mostrar isso no código | MVC: `models/`, `controllers/`, `frontend/` (View). Camadas: routes → controllers → services → repositories. Microservices: `pets-service` (Node.js) + `match-service` (Python). Detalhes em [ARQUITETURA.md](ARQUITETURA.md) |
+| 2.2 Serviço | 3,0 | Serviço chamado pelo front, no padrão Front-Back separados, ou um web service (REST/SOAP/gRPC), de preferência em outra linguagem | API REST em Express consumida pelo front via `fetch`. O pets-service consome o match-service, feito em outra linguagem (Python) |
+| 2.3 Deploy (opcional) | 1,0 | Front e back em máquinas/containers separados numa nuvem pública | 3 projetos separados na Vercel: [frontend](https://aumatch-nine.vercel.app), [pets-service](https://aumatch-pets.vercel.app/pets) e [match-service](https://aumatch-match.vercel.app/docs). Banco no Supabase |
 
 Regras gerais:
 - Equipe de 1 a 3 pessoas (individual).
-- Entregar 2 artefatos: código e documento de arquitetura.
+- Entregar e apresentar 2 artefatos, correspondentes aos itens 2.1 (implementação) e 2.2 (serviço), e opcionalmente o item 2.3 (nuvem).
 - Entrega no AVA (aba Avaliações). Apresentação em 01/12 (voluntária) ou 03/12.
 - O professor pode fazer perguntas; a desenvoltura nas respostas conta na nota.
 - Não entregar ou plágio confirmado: nota zero.
@@ -60,7 +60,7 @@ Regras gerais:
 ### Requisitos Não Funcionais (RNF)
 | # | Requisito |
 |---|---|
-| RNF01 | Backend em Node.js + Express, com API REST e JSON |
+| RNF01 | pets-service em Node.js + Express e match-service em Python + FastAPI, ambos com API REST e JSON |
 | RNF02 | Banco de dados PostgreSQL no Supabase |
 | RNF03 | Frontend em HTML/CSS/JS puro, separado do backend |
 | RNF04 | A chave do banco fica só no backend (variável de ambiente) |
@@ -88,7 +88,7 @@ Regras gerais:
 | Coluna | Tipo | Observação |
 |---|---|---|
 | id | bigint | gerado automaticamente |
-| pet_id | bigint | referência a pets.id |
+| pet_id | bigint | referência a pets.id, única (uma adoção por pet) |
 | nome_adotante | text | obrigatório |
 | contato | text | obrigatório |
 | data | timestamptz | padrão now() |
@@ -112,5 +112,5 @@ Regras gerais:
 ### match-service
 | Método | Rota | Descrição |
 |---|---|---|
-| POST | `/match` | recebe o perfil do adotante e a lista de pets; devolve `[{ petId, score, motivos }]` |
-| GET | `/health` | verifica se o serviço está no ar |
+| POST | `/match` | recebe o perfil do adotante e a lista de pets; devolve `[{ petId, nome, score, motivos }]` |
+| GET | `/health` | verifica se o serviço está no ar (o pets-service também tem essa rota) |
