@@ -1,0 +1,19 @@
+{
+  "name": "pets-service",
+  "version": "1.0.0",
+  "description": "AuMatch - microserviço de pets (MVC + Camadas)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  }
+}

@@ -1,0 +1,105 @@
+@url = http://localhost:3001
+
+### 1. Cadastrar um pet (esperado: 201 Created)
+# @name novoPet
+POST {{url}}/pets
+Content-Type: application/json
+
+{
+  "nome": "Bolinha",
+  "especie": "gato",
+  "idade": 1,
+  "porte": "pequeno",
+  "energia": "alta",
+  "bomComCriancas": true,
+  "fotoUrl": "https://placecats.com/neo/400/300"
+}
+
+### 2. Cadastrar com dados inválidos (esperado: 400 - RN01)
+POST {{url}}/pets
+Content-Type: application/json
+
+{
+  "nome": "",
+  "porte": "gigante"
+}
+
+### 3. Editar o nome do pet criado (esperado: 200)
+PUT {{url}}/pets/{{novoPet.response.body.id}}
+Content-Type: application/json
+
+{
+  "nome": "Bolinha Neve"
+}
+
+### 4. Adotar SEM contato (esperado: 400 - RN03)
+POST {{url}}/pets/{{novoPet.response.body.id}}/adotar
+Content-Type: application/json
+
+{
+  "nomeAdotante": "Ana"
+}
+
+### 5. Adotar corretamente (esperado: 201)
+POST {{url}}/pets/{{novoPet.response.body.id}}/adotar
+Content-Type: application/json
+
+{
+  "nomeAdotante": "Ana Souza",
+  "contato": "(85) 99999-0000"
+}
+
+### 6. Adotar DE NOVO o mesmo pet (esperado: 409 - RN02)
+POST {{url}}/pets/{{novoPet.response.body.id}}/adotar
+Content-Type: application/json
+
+{
+  "nomeAdotante": "Bruno",
+  "contato": "bruno@email.com"
+}
+
+### 7. Remover o pet adotado (esperado: 409 - RN04)
+DELETE {{url}}/pets/{{novoPet.response.body.id}}
+
+### 8. Histórico de adoções (esperado: 200, com a adoção da Ana)
+GET {{url}}/adocoes
+
+### 9. Só pets disponíveis (esperado: o Bolinha NÃO aparece)
+GET {{url}}/pets?disponivel=true
+
+### 10. Cadastrar um pet descartável...
+# @name descartavel
+POST {{url}}/pets
+Content-Type: application/json
+
+{
+  "nome": "Temporario",
+  "especie": "cachorro",
+  "idade": 3,
+  "porte": "medio",
+  "energia": "media",
+  "bomComCriancas": false
+}
+
+### 11. ...e remover (esperado: 204 No Content)
+DELETE {{url}}/pets/{{descartavel.response.body.id}}
+
+### 12. Encontrar o pet ideal: pets-service (Node) chama o match-service (Python)
+POST {{url}}/pets/match
+Content-Type: application/json
+
+{
+  "moradia": "apartamento",
+  "horasLivres": 1,
+  "temCriancas": true,
+  "especiePreferida": "gato"
+}
+
+### 13. Match com perfil inválido (esperado: 400)
+POST {{url}}/pets/match
+Content-Type: application/json
+
+{
+  "moradia": "barraca",
+  "horasLivres": 30
+}

@@ -1,0 +1,29 @@
+@url = http://localhost:3002
+
+### 1. Healthcheck (esperado: 200)
+GET {{url}}/health
+
+### 2. Match (esperado: 200 → Mingau 100, Paçoca 40, Trovão 10)
+POST {{url}}/match
+Content-Type: application/json
+
+{
+  "perfil": { "moradia": "apartamento", "horasLivres": 1, "temCriancas": true, "especiePreferida": "gato" },
+  "pets": [
+    { "id": 1, "nome": "Paçoca", "especie": "cachorro", "porte": "medio", "energia": "alta", "bomComCriancas": true },
+    { "id": 2, "nome": "Mingau", "especie": "gato", "porte": "pequeno", "energia": "baixa", "bomComCriancas": true },
+    { "id": 3, "nome": "Trovão", "especie": "cachorro", "porte": "grande", "energia": "media", "bomComCriancas": false }
+  ]
+}
+
+### 3. Sem perfil (esperado: 422)
+POST {{url}}/match
+Content-Type: application/json
+
+{ "pets": [] }
+
+### 4. Horas livres impossíveis (esperado: 422)
+POST {{url}}/match
+Content-Type: application/json
+
+{ "perfil": { "moradia": "casa", "horasLivres": 30, "temCriancas": false }, "pets": [] }

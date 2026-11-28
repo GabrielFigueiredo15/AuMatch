@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AuMatch: encontre o seu par</title>
+  <meta name="description" content="Conte como é a sua rotina e veja quanto cada pet do abrigo combina com você.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="pular" href="#principal">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="topo-conteudo">
+      <a class="marca" href="#inicio">
+        <svg class="marca-icone" viewBox="0 0 32 32" aria-hidden="true">
+          <ellipse cx="16" cy="20.5" rx="7.5" ry="6.5"/>
+          <ellipse cx="6.5" cy="13" rx="3" ry="3.6"/>
+          <ellipse cx="12.5" cy="7.5" rx="3" ry="3.6"/>
+          <ellipse cx="19.5" cy="7.5" rx="3" ry="3.6"/>
+          <ellipse cx="25.5" cy="13" rx="3" ry="3.6"/>
+        </svg>
+        AuMatch
+      </a>
+      <nav class="menu" aria-label="Seções">
+        <a href="#encontrar">Encontrar par</a>
+        <a href="#pets">Pets</a>
+        <a href="#adocoes">Adoções</a>
+      </nav>
+      <a class="botao botao-principal botao-topo" href="#encontrar">Encontrar meu par</a>
+    </div>
+  </header>
+
+  <main id="principal">
+    <!-- Abertura -->
+    <section class="abertura" id="inicio" aria-labelledby="titulo-abertura">
+      <div class="abertura-texto">
+        <h1 id="titulo-abertura">Não escolha um pet. Encontre o seu <em>par</em>.</h1>
+        <p class="abertura-lead">Conte como é a sua rotina. O AuMatch compara com cada pet do abrigo e mostra, em porcentagem, quem combina com você.</p>
+        <a class="botao botao-principal botao-grande" href="#encontrar">Encontrar meu par</a>
+
+        <dl class="numeros">
+          <div class="numero">
+            <dt>pets esperando um lar</dt>
+            <dd id="num-disponiveis">–</dd>
+          </div>
+          <div class="numero">
+            <dt>adoções realizadas</dt>
+            <dd id="num-adocoes">–</dd>
+          </div>
+          <div class="numero">
+            <dt>critérios de compatibilidade</dt>
+            <dd>4</dd>
+          </div>
+        </dl>
+      </div>
+
+      <figure class="abertura-foto" id="abertura-foto">
+        <div class="abertura-moldura">
+          <img id="abertura-img" src="" alt="" hidden>
+        </div>
+        <figcaption class="abertura-selo" id="abertura-selo" hidden></figcaption>
+      </figure>
+    </section>
+
+    <!-- Encontrar o par: a ação principal -->
+    <section class="encontrar" id="encontrar" aria-labelledby="titulo-encontrar">
+      <div class="encontrar-conteudo">
+        <div class="encontrar-perfil">
+          <h2 id="titulo-encontrar">Sua rotina</h2>
+          <p class="encontrar-texto">Quatro perguntas rápidas. Cada uma vale até 25% da compatibilidade.</p>
+
+          <form class="perfil" id="form-perfil">
+            <fieldset class="campo">
+              <legend>Onde você mora?</legend>
+              <div class="opcoes">
+                <label class="opcao"><input type="radio" name="moradia" value="apartamento" checked><span>Apartamento</span></label>
+                <label class="opcao"><input type="radio" name="moradia" value="casa"><span>Casa</span></label>
+              </div>
+            </fieldset>
+
+            <div class="campo">
+              <label class="campo-titulo" for="horas">Quantas horas livres você tem por dia?</label>
+              <div class="horas">
+                <input type="range" id="horas" name="horasLivres" min="0" max="12" step="0.5" value="2">
+                <output id="horas-valor" for="horas">2 h</output>
+              </div>
+            </div>
+
+            <fieldset class="campo">
+              <legend>Tem crianças em casa?</legend>
+              <div class="opcoes">
+                <label class="opcao"><input type="radio" name="temCriancas" value="nao" checked><span>Não</span></label>
+                <label class="opcao"><input type="radio" name="temCriancas" value="sim"><span>Sim</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="campo">
+              <legend>Prefere qual espécie?</legend>
+              <div class="opcoes">
+                <label class="opcao"><input type="radio" name="especiePreferida" value="tanto-faz" checked><span>Tanto faz</span></label>
+                <label class="opcao"><input type="radio" name="especiePreferida" value="cachorro"><span>Cachorro</span></label>
+                <label class="opcao"><input type="radio" name="especiePreferida" value="gato"><span>Gato</span></label>
+              </div>
+            </fieldset>
+
+            <button class="botao botao-principal botao-grande" type="submit" id="botao-match">Ver compatibilidade</button>
+          </form>
+        </div>
+
+        <div class="resultado" id="resultado" aria-live="polite">
+          <p class="resultado-vazio">Responda às perguntas e clique em <strong>Ver compatibilidade</strong>. Os pets disponíveis aparecem aqui, do mais compatível para o menos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pets do abrigo -->
+    <section class="secao" id="pets" aria-labelledby="titulo-pets">
+      <div class="secao-cabecalho">
+        <div>
+          <h2 id="titulo-pets">Esperando por um lar</h2>
+          <p class="secao-resumo" id="resumo-pets">Carregando pets…</p>
+        </div>
+        <button class="botao botao-principal" type="button" id="botao-novo-pet">Cadastrar pet</button>
+      </div>
+
+      <form class="filtros" id="form-filtros" aria-label="Filtrar pets">
+        <label>Espécie
+          <select name="especie">
+            <option value="">Todas</option>
+            <option value="cachorro">Cachorro</option>
+            <option value="gato">Gato</option>
+          </select>
+        </label>
+        <label>Porte
+          <select name="porte">
+            <option value="">Todos</option>
+            <option value="pequeno">Pequeno</option>
+            <option value="medio">Médio</option>
+            <option value="grande">Grande</option>
+          </select>
+        </label>
+        <label>Situação
+          <select name="disponivel">
+            <option value="">Todos</option>
+            <option value="true">Disponíveis</option>
+            <option value="false">Adotados</option>
+          </select>
+        </label>
+      </form>
+
+      <ul class="grade-pets" id="lista-pets"></ul>
+    </section>
+
+    <!-- Histórico de adoções -->
+    <section class="secao secao-adocoes" id="adocoes" aria-labelledby="titulo-adocoes">
+      <div class="secao-cabecalho">
+        <div>
+          <h2 id="titulo-adocoes">Adoções realizadas</h2>
+          <p class="secao-resumo">Cada adoção confirmada fica registrada aqui, da mais recente para a mais antiga.</p>
+        </div>
+      </div>
+      <ol class="lista-adocoes" id="lista-adocoes"></ol>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p><strong>AuMatch</strong>: frontend estático que conversa com o pets-service (Node.js), que consulta o match-service (Python).</p>
+  </footer>
+
+  <!-- Janela: cadastrar ou editar pet -->
+  <dialog class="janela" id="dialog-pet" aria-labelledby="titulo-dialog-pet">
+    <form class="janela-form" id="form-pet" novalidate>
+      <h2 id="titulo-dialog-pet">Cadastrar pet</h2>
+
+      <label class="campo-texto">Nome
+        <input name="nome" required maxlength="60" autocomplete="off">
+      </label>
+
+      <div class="linha-campos">
+        <label class="campo-texto">Espécie
+          <select name="especie">
+            <option value="cachorro">Cachorro</option>
+            <option value="gato">Gato</option>
+          </select>
+        </label>
+        <label class="campo-texto">Idade (anos)
+          <input name="idade" type="number" min="0" max="30" value="1" required>
+        </label>
+      </div>
+
+      <fieldset class="campo">
+        <legend>Porte</legend>
+        <div class="opcoes">
+          <label class="opcao"><input type="radio" name="porte" value="pequeno" checked><span>Pequeno</span></label>
+          <label class="opcao"><input type="radio" name="porte" value="medio"><span>Médio</span></label>
+          <label class="opcao"><input type="radio" name="porte" value="grande"><span>Grande</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="campo">
+        <legend>Energia</legend>
+        <div class="opcoes">
+          <label class="opcao"><input type="radio" name="energia" value="baixa"><span>Baixa</span></label>
+          <label class="opcao"><input type="radio" name="energia" value="media" checked><span>Média</span></label>
+          <label class="opcao"><input type="radio" name="energia" value="alta"><span>Alta</span></label>
+        </div>
+      </fieldset>
+
+      <label class="caixa"><input type="checkbox" name="bomComCriancas"> Se dá bem com crianças</label>
+
+      <label class="campo-texto">Link da foto (opcional)
+        <input name="fotoUrl" type="url" placeholder="https://…">
+      </label>
+
+      <p class="erro" id="erro-pet" role="alert"></p>
+
+      <div class="janela-acoes">
+        <button class="botao botao-secundario" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao-principal" type="submit" id="botao-salvar-pet">Salvar pet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Janela: adotar -->
+  <dialog class="janela" id="dialog-adotar" aria-labelledby="titulo-dialog-adotar">
+    <form class="janela-form" id="form-adotar" novalidate>
+      <h2 id="titulo-dialog-adotar">Adotar</h2>
+      <p class="janela-texto">Informe quem vai adotar. A adoção fica registrada no histórico e o pet deixa de aparecer como disponível.</p>
+
+      <label class="campo-texto">Nome de quem adota
+        <input name="nomeAdotante" required maxlength="80" autocomplete="name">
+      </label>
+      <label class="campo-texto">Telefone ou e-mail
+        <input name="contato" required maxlength="80">
+      </label>
+
+      <p class="erro" id="erro-adotar" role="alert"></p>
+
+      <div class="janela-acoes">
+        <button class="botao botao-secundario" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao-principal" type="submit" id="botao-confirmar-adocao">Confirmar adoção</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+</body>
+</html>
