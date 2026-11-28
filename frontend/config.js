@@ -1,5 +1,7 @@
 // Endereço da API (pets-service).
-// Localmente: http://localhost:3001. No deploy, troque pela URL pública do pets-service.
+// No seu computador usa o servidor local; publicado, usa o pets-service da Vercel.
+const rodandoLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+
 window.AUMATCH_CONFIG = {
-  apiUrl: 'http://localhost:3001',
+  apiUrl: rodandoLocal ? 'http://localhost:3001' : 'https://aumatch-pets.vercel.app',
 };
